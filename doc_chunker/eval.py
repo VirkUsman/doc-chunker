@@ -114,7 +114,9 @@ def main() -> None:
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     init_schema(a.database_url)
-    pool = ConnectionPool(a.database_url, min_size=1, max_size=4, kwargs={"row_factory": dict_row})
+    pool = ConnectionPool(
+        a.database_url, min_size=1, max_size=4, kwargs={"row_factory": dict_row}, open=True
+    )
     store = Store(pool)
     for mc in a.max_chars:
         rep = run(store, mc)

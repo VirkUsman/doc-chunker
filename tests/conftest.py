@@ -62,7 +62,9 @@ def store(db_url):
     from doc_chunker.store import Store, init_schema
 
     init_schema(db_url)
-    pool = ConnectionPool(db_url, min_size=1, max_size=4, kwargs={"row_factory": dict_row})
+    pool = ConnectionPool(
+        db_url, min_size=1, max_size=4, kwargs={"row_factory": dict_row}, open=True
+    )
     s = Store(pool)
     s.clear()
     yield s

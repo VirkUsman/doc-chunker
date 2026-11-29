@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: dc
+          POSTGRES_PASSWORD: dc
+          POSTGRES_DB: dc
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U dc -d dc" --health-interval 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://dc:dc@localhost:5432/dc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+      - name: Retrieval eval
+        run: DATABASE_URL=$TEST_DATABASE_URL python -m doc_chunker.eval --max-chars 250 400 800

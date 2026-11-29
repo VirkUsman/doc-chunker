@@ -34,7 +34,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         init_schema(url)
-        pool = ConnectionPool(url, min_size=1, max_size=8, kwargs={"row_factory": dict_row})
+        pool = ConnectionPool(
+            url, min_size=1, max_size=8, kwargs={"row_factory": dict_row}, open=True
+        )
         pool.wait()
         app.state.store = Store(pool)
         yield
